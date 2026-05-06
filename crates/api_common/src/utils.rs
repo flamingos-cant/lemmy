@@ -1,10 +1,6 @@
 use crate::{
   context::LemmyContext,
-  request::{
-    delete_image_from_pictrs,
-    fetch_pictrs_proxied_image_details,
-    purge_image_from_pictrs,
-  },
+  request::{delete_image_from_pictrs, fetch_pictrs_proxied_image_details, validate_link_ip, purge_image_from_pictrs},
   site::{FederatedInstances, InstanceWithFederationState},
 };
 use chrono::{DateTime, Days, Local, TimeZone, Utc};
@@ -944,6 +940,7 @@ async fn proxy_image_link_internal(
   let should_proxy = proxy_domains
     .iter()
     .any(|d| link.domain().unwrap_or_default().ends_with(d));
+  validate_link_ip(&link).await?;
   // Dont rewrite links pointing to local domain.
   if link.domain() == Some(&context.settings().hostname) {
     Ok(link.into())
